@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Firebase Test</title>
+    
+    <!-- Firebase SDK - Ältere, stabilere Version -->
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+    
+    <style>
+        body {
+            background: #2c3e50;
+            color: white;
+            font-family: Arial, sans-serif;
+            padding: 20px;
+        }
+        
+        #log {
+            background: rgba(0, 0, 0, 0.5);
+            padding: 20px;
+            border: 2px solid #3498db;
+            border-radius: 10px;
+            font-size: 14px;
+            white-space: pre-wrap;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        
+        .success { color: #27ae60; }
+        .error { color: #e74c3c; }
+        .info { color: #3498db; }
+        
+        button {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            margin: 10px 5px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        
+        button:hover {
+            background: #2980b9;
+        }
+    </style>
+</head>
+<body>
+    <h1>🔥 Firebase Verbindungstest</h1>
+    
+    <button onclick="testWrite()">📝 Test Schreiben</button>
+    <button onclick="testRead()">📖 Test Lesen</button>
+    <button onclick="clearLog()">🗑️ Log löschen</button>
+    
+    <div id="log"></div>
+
+    <script>
+        const logDiv = document.getElementById('log');
+        
+        function log(msg, type = 'info') {
+            const time = new Date().toLocaleTimeString();
+            logDiv.innerHTML += `<span class="${type}">[${time}] ${msg}</span>\n`;
+            logDiv.scrollTop = logDiv.scrollHeight;
+            console.log(msg);
+        }
+        
+        function clearLog() {
+            logDiv.innerHTML = '';
+        }
+        
+        log('🚀 Firebase Test gestartet...', 'info');
+        
+        // Firebase Konfiguration
+        const firebaseConfig = {
+            apiKey: "AIzaSyBGvN8mK3pQrS9tUvWxYzAbCdEfGhIjKlMn",
+            authDomain: "zombie-game-mp.firebaseapp.com",
+            databaseURL: "https://zombie-game-mp-default-rtdb.europe-west1.firebasedatabase.app",
+            projectId: "zombie-game-mp",
+            storageBucket: "zombie-game-mp.appspot.com",
+            messagingSenderId: "123456789012",
+            appId: "1:123456789012:web:abc123def456ghi789"
+        };
+        
+        let database = null;
+        
+        // Firebase initialisieren
+        try {
+            log('📡 Versuche Firebase zu initialisieren...', 'info');
+            firebase.initializeApp(firebaseConfig);
+            database = firebase.database();
+            log('✅ Firebase initialisiert!', 'success');
+        } catch (error) {
+            log('❌ Firebase Init Fehler: ' + error.message, 'error');
+        }
+        
+        // Test: Daten schreiben
+        async function testWrite() {
+            if (!database) {
+                log('❌ Database nicht verfügbar!', 'error');
+                return;
+            }
+            
+            log('📝 Versuche Testdaten zu schreiben...', 'info');
+            
+            try {
+                const testRef = database.ref('test');
+                await testRef.set({
+                    message: 'Hello from test!',
+                    timestamp: Date.now(),
+                    browser: navigator.userAgent
+                });
+                log('✅ Testdaten erfolgreich geschrieben!', 'success');
+            } catch (error) {
+                log('❌ Schreib-Fehler: ' + error.message, 'error');
+                log('   Code: ' + error.code, 'error');
+            }
+        }
+        
+        // Test: Daten lesen
+        async function testRead() {
+            if (!database) {
+                log('❌ Database nicht verfügbar!', 'error');
+                return;
+            }
+            
+            log('📖 Versuche Testdaten zu lesen...', 'info');
+            
+            try {
+                const testRef = database.ref('test');
+                const snapshot = await testRef.once('value');
+                
+                if (snapshot.exists()) {
+                    const data = snapshot.val();
+                    log('✅ Daten gelesen:', 'success');
+                    log('   Message: ' + data.message, 'info');
+                    log('   Timestamp: ' + new Date(data.timestamp).toLocaleString(), 'info');
+                } else {
+                    log('⚠️ Keine Daten gefunden. Erst "Test Schreiben" klicken!', 'info');
+                }
+            } catch (error) {
+                log('❌ Lese-Fehler: ' + error.message, 'error');
+                log('   Code: ' + error.code, 'error');
+            }
+        }
+        
+        // Auto-Test beim Laden
+        setTimeout(() => {
+            log('\n🔄 Starte Auto-Test...', 'info');
+            testWrite();
+        }, 1000);
+        
+        log('⏳ Warte auf Firebase...', 'info');
+    </script>
+</body>
+</html>
